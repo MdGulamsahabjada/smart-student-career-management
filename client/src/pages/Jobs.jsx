@@ -1,0 +1,6 @@
+import {useEffect,useState} from "react";import api from "../api";
+export default function Jobs(){const [items,setItems]=useState([]),[form,setForm]=useState({company:"",role:"",status:"Applied"});
+const load=()=>api.get("/jobs").then(r=>setItems(r.data));useEffect(load,[]);
+const add=async e=>{e.preventDefault();if(!form.company||!form.role)return;await api.post("/jobs",form);setForm({company:"",role:"",status:"Applied"});load()};
+const del=async id=>{await api.delete("/jobs/"+id);load()};
+return <section><h1>Job Tracker</h1><form className="inline" onSubmit={add}><input placeholder="Company" value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/><input placeholder="Role" value={form.role} onChange={e=>setForm({...form,role:e.target.value})}/><select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option>Applied</option><option>Interview</option><option>Selected</option><option>Rejected</option></select><button>Add</button></form><div className="list">{items.map(x=><div className="item" key={x._id}><div><b>{x.role}</b><small>{x.company} • {x.status}</small></div><button onClick={()=>del(x._id)}>Delete</button></div>)}</div></section>}
